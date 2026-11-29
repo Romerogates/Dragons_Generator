@@ -26,6 +26,8 @@ jobs:
           suite: nightly:forge
           report-name: nightly-forge
           global-timeout-ms: '1500000'
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   e2e-nightly-social:
     runs-on: ubuntu-24.04
@@ -40,6 +42,8 @@ jobs:
           suite: nightly:social
           report-name: nightly-social
           global-timeout-ms: '1500000'
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   e2e-nightly-combat:
     runs-on: ubuntu-24.04
@@ -54,6 +58,8 @@ jobs:
           suite: nightly:combat
           report-name: nightly-combat
           global-timeout-ms: '1800000'
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   e2e-nightly-campaign:
     runs-on: ubuntu-24.04
@@ -68,3 +74,5 @@ jobs:
           suite: nightly:campaign
           report-name: nightly-campaign
           global-timeout-ms: '1800000'
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}

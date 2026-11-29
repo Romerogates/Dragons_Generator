@@ -94,6 +94,8 @@ jobs:
         with:
           suite: forge
           report-name: ci-forge
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   e2e-table:
     needs: changes
@@ -109,6 +111,8 @@ jobs:
         with:
           suite: table
           report-name: ci-table
+          dockerhub-username: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-token: ${{ secrets.DOCKERHUB_TOKEN }}
 
   ci:
     name: CI

@@ -13,6 +13,16 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '1.506',
+    date: '2026-11-29',
+    title: 'CI : nightly plus résistant au rate-limit Docker',
+    player: [],
+    tech: [
+      '`e2e-run` prefetch `node:24-alpine` : login Docker Hub (secrets), miroirs docker.io → mirror.gcr.io → public.ecr.aws, cache Actions `/tmp/dg-docker-cache`, retries avec jitter.',
+      '`e2e-nightly.yml` + `deploy.yml` e2e : passent `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN`.',
+    ],
+  },
+  {
     version: '1.505',
     date: '2026-11-22',
     title: 'Barre téléphone : Accueil à gauche',

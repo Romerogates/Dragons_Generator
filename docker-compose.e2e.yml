@@ -1,5 +1,6 @@
-# CI overlay — one ECR pull (node:24-alpine). Stubs + web reuse it; no nginx:alpine
-# or MailHog images. E2E smoke does not send mail or call a local LLM.
+# CI overlay — stubs + web reuse node:24-alpine (prefetched in e2e-run with Docker Hub
+# auth + mirrors + Actions cache). No nginx:alpine or MailHog images.
+# E2E smoke does not send mail or call a local LLM.
 services:
   mailhog:
     image: node:24-alpine
