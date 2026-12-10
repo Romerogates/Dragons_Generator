@@ -70,6 +70,10 @@ export const PAGE2 = {
   unlimitedMaxLines: 10,
   /** Ressources de classe (astuces, ki…) : police un cran sous les aptitudes. */
   classResourcesFontSize: 9,
+  /** Pastilles d’utilisations (repos court / long) — rayon mm, espacement & remontée en px feuille. */
+  featureUseCircleRadiusMm: 2,
+  featureUseCircleSpacingPx: 14,
+  featureUseCircleYOffsetPx: 5,
   shortRestNameX: 20,
   shortRestUsesX: 210,
   shortRestStartY: 525,

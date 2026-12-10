@@ -526,6 +526,7 @@ export class PdfSheetPages extends PdfSheetDraw {
     col2?: { nameX: number; usesX: number },
     maxNameWidth = 150,
   ): void {
+    const P = PAGE2;
     pdf.setFontSize(10);
 
     const capacity = col2 ? maxLines * 2 : maxLines;
@@ -553,10 +554,11 @@ export class PdfSheetPages extends PdfSheetDraw {
 
       // Dessiner des cercles cochables si l'aptitude a un nombre d'utilisations
       if (feat.uses && feat.uses.max > 0 && feat.uses.max <= 10) {
-        const circleRadius = 2;
-        const circleSpacing = 11;
+        const circleRadius = P.featureUseCircleRadiusMm;
+        const circleSpacing = P.featureUseCircleSpacingPx;
+        const circleY = y - P.featureUseCircleYOffsetPx;
         for (let u = 0; u < feat.uses.max; u++) {
-          this.drawEmptyCircle(pdf, xUses + u * circleSpacing, y - 2, circleRadius);
+          this.drawEmptyCircle(pdf, xUses + u * circleSpacing, circleY, circleRadius);
         }
       }
     });

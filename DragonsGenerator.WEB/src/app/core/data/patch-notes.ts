@@ -13,6 +13,17 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '1.509',
+    date: '2026-12-10',
+    title: 'Fiche PDF : pastilles d’utilisations mieux calées',
+    player: [
+      'Sur la fiche PDF, les pastilles à cocher (repos court / long) sont un peu plus hautes et mieux espacées.',
+    ],
+    tech: [
+      'PDF page 2 : `featureUseCircleSpacingPx` 11→14, `featureUseCircleYOffsetPx` 2→5 (PAGE2).',
+    ],
+  },
+  {
     version: '1.508',
     date: '2026-12-10',
     title: 'Deploy : plus de renew HTTPS sur chaque push',
