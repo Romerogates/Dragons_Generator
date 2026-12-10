@@ -1,8 +1,9 @@
 <div
-  class="max-w-[96rem] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 animate-fade-in min-h-[80vh] select-none"
+  class="max-w-[96rem] mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 animate-fade-in min-h-[80vh] select-none"
+  style="--pdf-fit-height: calc(100dvh - var(--dg-sticky-top) - 8.25rem)"
 >
   <header
-    class="mb-5 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-4"
+    class="mb-2 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between lg:gap-4"
   >
     <div class="min-w-0">
       <h1
@@ -128,7 +129,7 @@
                 (loadFailed)="onIllustratedPdfJsFailed()"
               />
             </div>
-            <p class="text-center text-[10px] text-slate-600">
+            <p class="text-center text-[10px] text-slate-600 mt-0">
               Identique au PDF téléchargé — pages avec ← →.
             </p>
           } @else {

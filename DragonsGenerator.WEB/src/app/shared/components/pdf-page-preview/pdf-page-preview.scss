@@ -16,7 +16,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.4rem;
 }
 
 /* Resolves the CSS height budget so a parent can set --pdf-fit-height. */
@@ -25,7 +25,8 @@
   top: 0;
   left: 0;
   width: 0;
-  height: var(--pdf-fit-height, calc(100dvh - var(--dg-sticky-top) - 6rem));
+  /* Défaut : place pour navbar + chrome local + flèches ← → */
+  height: var(--pdf-fit-height, calc(100dvh - var(--dg-sticky-top) - 8rem));
   visibility: hidden;
   pointer-events: none;
 }

@@ -13,6 +13,18 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '1.510',
+    date: '2026-12-10',
+    title: 'Fiche : aperçu PDF mieux cadré à l’écran',
+    player: [
+      'Sur la fiche héros, l’aperçu PDF laisse assez de place pour les flèches de page sans les couper.',
+    ],
+    tech: [
+      '`character-sheet` : padding/header resserrés ; `--pdf-fit-height: 100dvh - sticky - 8.25rem`.',
+      '`pdf-page-preview` bare : gap 0.4rem ; défaut `--pdf-fit-height` −8rem (place flèches).',
+    ],
+  },
+  {
     version: '1.509',
     date: '2026-12-10',
     title: 'Fiche PDF : pastilles d’utilisations mieux calées',
