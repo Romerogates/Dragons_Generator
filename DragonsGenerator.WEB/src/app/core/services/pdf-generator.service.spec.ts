@@ -90,6 +90,53 @@ describe('PdfGeneratorService', () => {
     URL.revokeObjectURL(blobUrl);
   });
 
+  describe('page 2 class resources placement', () => {
+    it('puts Astuces under unlimited uses and drops Points d’astuce when Besace shows uses', () => {
+      const pages = new PdfSheetPages();
+      const character = createMinimalCharacter({
+        classResources: { points_astuce: 4, astuces_known: 3 },
+        features: [
+          {
+            refId: 'feat-astuce-brio',
+            name: 'Brio',
+            desc: '',
+            source: 'class',
+          },
+          {
+            refId: 'feat-besace-a-astuces',
+            name: 'Besace à astuces',
+            desc: '',
+            source: 'class',
+            uses: { max: 4, current: 4, recharge: 'short_rest' },
+          },
+        ],
+      });
+      const sections = pages.page2FeatureSections(character);
+      const pdf = jasmine.createSpyObj('jsPDF', [
+        'setFontSize',
+        'text',
+        'getTextWidth',
+        'circle',
+        'setFillColor',
+        'setDrawColor',
+        'setLineWidth',
+      ]);
+      pdf.getTextWidth.and.returnValue(10);
+      const fit = spyOn(pages, 'textFit').and.callThrough();
+      pages.drawPage2ClassResources(pdf as never, character, sections);
+      expect(fit).toHaveBeenCalled();
+      const args = fit.calls.mostRecent().args;
+      const line = String(args[1]);
+      const x = args[2] as number;
+      const y = args[3] as number;
+      expect(line).toContain('Astuces connues : 3');
+      expect(line).not.toContain("Points d'astuce");
+      // Sous Usage illimité (Brio = 1 ligne) → Y = 255 + 22
+      expect(x).toBe(15);
+      expect(y).toBe(277);
+    });
+  });
+
   describe('prioritizeCategoryTokens', () => {
     let prioritize: (ids: string[]) => string[];
     let weaponSpecs: (ids: string[]) => string[];

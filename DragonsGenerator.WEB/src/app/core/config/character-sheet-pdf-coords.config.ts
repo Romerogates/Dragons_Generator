@@ -68,6 +68,8 @@ export const PAGE2 = {
   unlimitedStartY: 255,
   unlimitedLineH: 22,
   unlimitedMaxLines: 10,
+  /** Ressources de classe (astuces, ki…) : police un cran sous les aptitudes. */
+  classResourcesFontSize: 9,
   shortRestNameX: 20,
   shortRestUsesX: 210,
   shortRestStartY: 525,

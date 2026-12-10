@@ -13,6 +13,18 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '1.507',
+    date: '2026-12-10',
+    title: 'Fiche PDF : astuces mieux placées page 2',
+    player: [
+      'Sur la fiche PDF (page Aptitudes), « Astuces connues » n’est plus coincé sur le titre Regain en repos court.',
+      'Les points d’astuce ne sont plus répétés quand la Besace affiche déjà ses pastilles.',
+    ],
+    tech: [
+      'PDF page 2 : `drawPage2ClassResources` sous Usage illimité (ou col. 2 repos court) ; masque `points_astuce` si Besace avec uses ; `classResourcesFontSize` 9.',
+    ],
+  },
+  {
     version: '1.506',
     date: '2026-11-29',
     title: 'CI : nightly plus résistant au rate-limit Docker',

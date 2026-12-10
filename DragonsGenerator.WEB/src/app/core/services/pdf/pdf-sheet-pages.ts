@@ -211,8 +211,9 @@ export class PdfSheetPages extends PdfSheetDraw {
     this.drawPage2ToolsAndLanguages(pdf, c);
 
     // ── 4. Features dispatchées par rechargeType ──
-    this.drawPage2Features(pdf, c);
-    this.drawPage2ClassResources(pdf, c);
+    const sections = this.page2FeatureSections(c);
+    this.drawPage2Features(pdf, sections);
+    this.drawPage2ClassResources(pdf, c, sections);
 
     // ── 5. Emplacements de sorts ──
     if (c.spellcasting) {
@@ -343,15 +344,14 @@ export class PdfSheetPages extends PdfSheetDraw {
   }
 
   /**
-   * Dispatcher toutes les features dans les 3 sections de la page 2 :
-   * - Usage illimité (unlimited + passives)
-   * - Regain en repos court (short_rest)
-   * - Regain en repos long (long_rest)
+   * Répartit les aptitudes page 2 (usage illimité / repos court / repos long).
+   * Exclut les marqueurs techniques de progression (choix d’astuces, archetypes…).
    */
-  drawPage2Features(pdf: jsPDF, c: Character): void {
-    const P = PAGE2;
-
-    // On exclut les features "techniques" qui n'ont pas d'intérêt sur la fiche
+  page2FeatureSections(c: Character): {
+    unlimited: FeatureInstance[];
+    shortRest: FeatureInstance[];
+    longRest: FeatureInstance[];
+  } {
     const EXCLUDED_IDS = new Set([
       'feat-augmentation-de-caracteristique',
       'feat-voie-primale',
@@ -378,7 +378,6 @@ export class PdfSheetPages extends PdfSheetDraw {
       c.features.filter((f) => !EXCLUDED_IDS.has(f.refId ?? '')),
     );
 
-    // Trier par source : species/subspecies d'abord, puis class/subclass
     const sortBySource = (a: FeatureInstance, b: FeatureInstance) => {
       const order: Record<string, number> = {
         species: 0,
@@ -389,15 +388,33 @@ export class PdfSheetPages extends PdfSheetDraw {
       return (order[a.source] ?? 9) - (order[b.source] ?? 9);
     };
 
-    const unlimited = allFeatures
-      .filter((f) => !f.uses || !f.uses.recharge || f.uses.recharge === 'unlimited')
-      .sort(sortBySource);
+    return {
+      unlimited: allFeatures
+        .filter((f) => !f.uses || !f.uses.recharge || f.uses.recharge === 'unlimited')
+        .sort(sortBySource),
+      shortRest: allFeatures
+        .filter((f) => f.uses?.recharge === 'short_rest')
+        .sort(sortBySource),
+      longRest: allFeatures.filter((f) => f.uses?.recharge === 'long_rest').sort(sortBySource),
+    };
+  }
 
-    const shortRest = allFeatures
-      .filter((f) => f.uses?.recharge === 'short_rest')
-      .sort(sortBySource);
-
-    const longRest = allFeatures.filter((f) => f.uses?.recharge === 'long_rest').sort(sortBySource);
+  /**
+   * Dispatcher toutes les features dans les 3 sections de la page 2 :
+   * - Usage illimité (unlimited + passives)
+   * - Regain en repos court (short_rest)
+   * - Regain en repos long (long_rest)
+   */
+  drawPage2Features(
+    pdf: jsPDF,
+    sections: {
+      unlimited: FeatureInstance[];
+      shortRest: FeatureInstance[];
+      longRest: FeatureInstance[];
+    },
+  ): void {
+    const P = PAGE2;
+    const { unlimited, shortRest, longRest } = sections;
 
     // --- Section "Usage illimité" ---
     this.drawFeatureLines(
@@ -439,8 +456,19 @@ export class PdfSheetPages extends PdfSheetDraw {
     );
   }
 
-  /** Points d'astuce, rage, ki, inspiration… (aligné sur la fiche UI). */
-  drawPage2ClassResources(pdf: jsPDF, c: Character): void {
+  /**
+   * Points d'astuce, rage, ki… — sous les aptitudes illimitées (pas sur le titre
+   * « Regain en repos court », trop à l’étroit).
+   */
+  drawPage2ClassResources(
+    pdf: jsPDF,
+    c: Character,
+    sections: {
+      unlimited: FeatureInstance[];
+      shortRest: FeatureInstance[];
+      longRest: FeatureInstance[];
+    },
+  ): void {
     const spellDupes = new Set([
       'cantrips_known',
       'cantrips',
@@ -453,13 +481,34 @@ export class PdfSheetPages extends PdfSheetDraw {
       'pact_slots_count',
       'pact_slot_level',
     ]);
-    const chips = visibleClassResources(c.classResources).filter((r) => !spellDupes.has(r.key));
+    // Besace (×N) affiche déjà les points d'astuce — éviter le doublon.
+    const hasBesaceUses = [...sections.shortRest, ...sections.longRest, ...sections.unlimited].some(
+      (f) =>
+        (f.refId?.includes('besace') || /besace/i.test(f.name)) &&
+        !!f.uses &&
+        f.uses.max > 0,
+    );
+    const chips = visibleClassResources(c.classResources).filter((r) => {
+      if (spellDupes.has(r.key)) return false;
+      if (hasBesaceUses && r.key === 'points_astuce') return false;
+      return true;
+    });
     if (!chips.length) return;
+
     const P = PAGE2;
-    pdf.setFontSize(7);
-    const y = P.shortRestStartY - 18;
+    const usedUnlimited = Math.min(sections.unlimited.length, P.unlimitedMaxLines);
+    // Ligne libre sous Usage illimité ; sinon à droite du bloc repos court.
+    const fitsUnderUnlimited = usedUnlimited < P.unlimitedMaxLines;
+    const x = fitsUnderUnlimited ? P.unlimitedNameX : P.shortRestCol2NameX;
+    const y = fitsUnderUnlimited
+      ? P.unlimitedStartY + usedUnlimited * P.unlimitedLineH
+      : P.shortRestStartY;
+    const maxWidth = fitsUnderUnlimited
+      ? P.unlimitedUsesX - P.unlimitedNameX - 8
+      : P.shortRestCol2UsesX - P.shortRestCol2NameX - 8;
+
     const line = chips.map((r) => `${r.label} : ${r.value}`).join('  ·  ');
-    this.text(pdf, line, P.shortRestNameX, y);
+    this.textFit(pdf, line, x, y, maxWidth, P.classResourcesFontSize, 7);
   }
 
   /**
