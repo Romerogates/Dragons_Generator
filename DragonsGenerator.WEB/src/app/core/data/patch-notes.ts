@@ -13,6 +13,17 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '1.508',
+    date: '2026-12-10',
+    title: 'Deploy : plus de renew HTTPS sur chaque push',
+    player: [],
+    tech: [
+      '`deploy.yml` : retire `renew-letsencrypt.sh` du SSH (évite site down + hang certbot) ; renew = cron lundi 04:00.',
+      '`renew-letsencrypt.sh` : `timeout 180s` autour de `certbot renew --standalone`.',
+      '`e2e-run` : `docker/login-action@v3` → `@v4` (warning Node 20 deprecated).',
+    ],
+  },
+  {
     version: '1.507',
     date: '2026-12-10',
     title: 'Fiche PDF : astuces mieux placées page 2',

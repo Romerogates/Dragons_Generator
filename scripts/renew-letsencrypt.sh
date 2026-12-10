@@ -58,8 +58,14 @@ fi
 echo "Certificat bientôt expiré (ou déjà) — renouvellement Let’s Encrypt"
 docker compose -f "$COMPOSE_FILE" stop dragons-web || true
 
+# Timeout : évite un certbot silencieux qui laisse le site down trop longtemps (cron).
+CERTBOT_TIMEOUT_SEC="${CERTBOT_TIMEOUT_SEC:-180}"
 set +e
-sudo -n certbot renew --non-interactive --standalone --preferred-challenges http
+if command -v timeout >/dev/null 2>&1; then
+  sudo -n timeout "$CERTBOT_TIMEOUT_SEC" certbot renew --non-interactive --standalone --preferred-challenges http
+else
+  sudo -n certbot renew --non-interactive --standalone --preferred-challenges http
+fi
 renew_rc=$?
 set -e
 
