@@ -309,6 +309,7 @@ describe('character-build.util', () => {
     creation.className = 'Guerrier';
     creation.hitDie = 10;
     creation.targetLevel = 3;
+    creation.ideal = 'I'.repeat(240);
 
     const abilities = {
       force: 16,
@@ -350,6 +351,7 @@ describe('character-build.util', () => {
     expect(character.classes[0].classLabel).toBe('Guerrier');
     expect(character.vitality.hitPointsMax).toBe(28);
     expect(character.updatedAt).toBe('2026-09-02T00:00:00.000Z');
+    expect(character.personality.ideal.length).toBe(220);
   });
 
   it('merges species resistances/darkvision with class-granted resistances and blindsight', () => {

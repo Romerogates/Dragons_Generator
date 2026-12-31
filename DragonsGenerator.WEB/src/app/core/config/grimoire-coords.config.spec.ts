@@ -1,6 +1,7 @@
 import {
   GRIMOIRE_BASE_COORDS,
   GRIMOIRE_PANEL_CLERIC,
+  GRIMOIRE_PANEL_SORCERER,
   GRIMOIRE_SPELL_TABLE_LEVEL,
   GRIMOIRE_SUPP_COORDS,
 } from './grimoire-coords.config';
@@ -19,5 +20,10 @@ describe('grimoire-coords.config', () => {
   it('exposes supp page coords (6 bands × 5 = 30 rows)', () => {
     expect(GRIMOIRE_SUPP_COORDS.maxRows).toBe(30);
     expect(GRIMOIRE_SUPP_COORDS.levelYs.length).toBe(6);
+  });
+
+  it('places sorcerer atavism on the Atavisme rule', () => {
+    expect(GRIMOIRE_PANEL_SORCERER.line1Y).toBe(229);
+    expect(GRIMOIRE_PANEL_SORCERER.line2Y).toBe(280);
   });
 });

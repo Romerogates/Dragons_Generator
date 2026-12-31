@@ -69,6 +69,35 @@ export class PdfSheetDraw {
     });
   }
 
+  /**
+   * Comme `textWrapped`, mais réduit la police jusqu'à `minFontSize` pour faire
+   * tenir le texte dans `maxLines` (colonne Âme de la fiche).
+   */
+  textWrappedFit(
+    pdf: jsPDF,
+    text: string,
+    xPx: number,
+    yPx: number,
+    maxWidthMm: number,
+    maxLines: number,
+    lineHeightMm: number,
+    baseFontSize: number,
+    minFontSize: number = 6,
+  ): void {
+    if (!text) return;
+    const previousSize = pdf.getFontSize();
+    let size = baseFontSize;
+    pdf.setFontSize(size);
+    let lines = pdf.splitTextToSize(text, maxWidthMm) as string[];
+    while (size > minFontSize && lines.length > maxLines) {
+      size = Math.max(minFontSize, size - 0.5);
+      pdf.setFontSize(size);
+      lines = pdf.splitTextToSize(text, maxWidthMm) as string[];
+    }
+    this.textWrapped(pdf, text, xPx, yPx, maxWidthMm, lineHeightMm, maxLines);
+    pdf.setFontSize(previousSize);
+  }
+
   // =========================================================================
   // HELPERS CERCLES
   // =========================================================================

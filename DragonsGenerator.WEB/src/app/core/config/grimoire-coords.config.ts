@@ -137,7 +137,8 @@ export const GRIMOIRE_PANEL_WARLOCK = {
 
 export const GRIMOIRE_PANEL_SORCERER = {
   line1X: 450,
-  line1Y: 245,
+  // 245 plaçait l'atavisme sur la ligne Focaliseur ; la règle Atavisme est à y≈232.
+  line1Y: 229,
   line2X: 435,
   line2Y: 280,
   pointsLabelX: 440,

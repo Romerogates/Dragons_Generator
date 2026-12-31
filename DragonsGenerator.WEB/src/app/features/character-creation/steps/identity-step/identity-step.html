@@ -158,6 +158,7 @@
             [ngModel]="c().traits"
             (ngModelChange)="updateIdentity('traits', $event)"
             rows="3"
+            [attr.maxlength]="personalityMax"
             placeholder="Ex. : franc, curieux, loyal envers ses compagnons…"
             class="dg-textarea text-xs"
           ></textarea>
@@ -171,6 +172,7 @@
             [ngModel]="c().ideal"
             (ngModelChange)="updateIdentity('ideal', $event)"
             rows="3"
+            [attr.maxlength]="personalityMax"
             placeholder="Ex. : la liberté, la connaissance, la justice…"
             class="dg-textarea text-xs"
           ></textarea>
@@ -184,6 +186,7 @@
             [ngModel]="c().bonds"
             (ngModelChange)="updateIdentity('bonds', $event)"
             rows="3"
+            [attr.maxlength]="personalityMax"
             placeholder="Ex. : ma famille, mon mentor, mon village natal…"
             class="dg-textarea text-xs"
           ></textarea>
@@ -197,6 +200,7 @@
             [ngModel]="c().flaws"
             (ngModelChange)="updateIdentity('flaws', $event)"
             rows="3"
+            [attr.maxlength]="personalityMax"
             placeholder="Ex. : trop confiant, cupide, impulsif…"
             class="dg-textarea text-xs"
           ></textarea>

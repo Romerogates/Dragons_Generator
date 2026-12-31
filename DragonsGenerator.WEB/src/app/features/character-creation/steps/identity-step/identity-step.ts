@@ -22,6 +22,10 @@ import { AiGenerationProgressService } from '@core/services/ai-generation-progre
 import { isAiRateLimitHttpError } from '@core/utils/ai-rate-limit.util';
 import { AiGenerationProgressBar } from '@shared/components/ai-generation-progress-bar/ai-generation-progress-bar';
 import { AI_GENERATION_BUSY } from '@core/models/ai-generation.model';
+import {
+  PERSONALITY_FIELD_MAX,
+  clipPersonalityField,
+} from '@core/utils/personality-field.util';
 
 @Component({
   selector: 'app-identity-step',
@@ -37,6 +41,7 @@ export class IdentityStep implements OnInit {
   private readonly aiRateLimit = inject(AiRateLimitDialogService);
   readonly aiProgress = inject(AiGenerationProgressService);
   readonly alignments = ALIGNMENTS;
+  readonly personalityMax = PERSONALITY_FIELD_MAX;
 
   readonly generationError = signal<string | null>(null);
   readonly portraitError = signal<string | null>(null);
@@ -62,7 +67,11 @@ export class IdentityStep implements OnInit {
 
   /** Met à jour un champ d'identité dans le builder. */
   updateIdentity(field: keyof IdentitySelection, value: string): void {
-    this.builder.setIdentity({ [field]: value });
+    const clipped =
+      field === 'traits' || field === 'ideal' || field === 'bonds' || field === 'flaws'
+        ? clipPersonalityField(value)
+        : value;
+    this.builder.setIdentity({ [field]: clipped });
   }
 
   updateSex(value: string): void {

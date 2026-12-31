@@ -398,8 +398,9 @@
               </label>
               <textarea
                 [ngModel]="customTrait()"
-                (ngModelChange)="customTrait.set($event)"
+                (ngModelChange)="setCustomPersonality('trait', $event)"
                 rows="2"
+                [attr.maxlength]="personalityMax"
                 placeholder="Ex : Je suis toujours optimiste, même dans les pires situations..."
                 class="w-full bg-[#171b22] border border-slate-700 rounded-xl px-4 py-3 text-xs text-slate-200 focus:outline-none focus:border-amber-500/50 transition-[colors,transform,opacity,box-shadow] duration-200 resize-none custom-scrollbar"
               ></textarea>
@@ -411,8 +412,9 @@
               </label>
               <textarea
                 [ngModel]="customIdeal()"
-                (ngModelChange)="customIdeal.set($event)"
+                (ngModelChange)="setCustomPersonality('ideal', $event)"
                 rows="2"
+                [attr.maxlength]="personalityMax"
                 placeholder="Ex : Liberté. Chacun devrait pouvoir vivre comme il l'entend..."
                 class="w-full bg-[#171b22] border border-slate-700 rounded-xl px-4 py-3 text-xs text-slate-200 focus:outline-none focus:border-amber-500/50 transition-[colors,transform,opacity,box-shadow] duration-200 resize-none custom-scrollbar"
               ></textarea>
@@ -424,8 +426,9 @@
               </label>
               <textarea
                 [ngModel]="customBond()"
-                (ngModelChange)="customBond.set($event)"
+                (ngModelChange)="setCustomPersonality('bond', $event)"
                 rows="2"
+                [attr.maxlength]="personalityMax"
                 placeholder="Ex : Je dois protéger le village qui m'a recueilli..."
                 class="w-full bg-[#171b22] border border-slate-700 rounded-xl px-4 py-3 text-xs text-slate-200 focus:outline-none focus:border-amber-500/50 transition-[colors,transform,opacity,box-shadow] duration-200 resize-none custom-scrollbar"
               ></textarea>
@@ -437,8 +440,9 @@
               </label>
               <textarea
                 [ngModel]="customFlaw()"
-                (ngModelChange)="customFlaw.set($event)"
+                (ngModelChange)="setCustomPersonality('flaw', $event)"
                 rows="2"
+                [attr.maxlength]="personalityMax"
                 placeholder="Ex : Je fais confiance trop facilement aux inconnus..."
                 class="w-full bg-[#171b22] border border-slate-700 rounded-xl px-4 py-3 text-xs text-slate-200 focus:outline-none focus:border-amber-500/50 transition-[colors,transform,opacity,box-shadow] duration-200 resize-none custom-scrollbar"
               ></textarea>

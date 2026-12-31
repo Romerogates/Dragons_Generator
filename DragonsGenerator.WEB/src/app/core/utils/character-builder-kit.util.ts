@@ -19,6 +19,7 @@ import type {
   SecondaryClassSelection,
 } from '../models/Character/character-builder.types';
 import { canAffordAbilityScore } from './character-abilities.util';
+import { clipPersonalityFields } from './personality-field.util';
 import {
   mergeToolProficiencies,
   mergeWeaponProficiencies,
@@ -141,7 +142,7 @@ export function applyIdentityInCreation(
   c: ExtendedCharacterCreation,
   identity: IdentitySelection,
 ): ExtendedCharacterCreation {
-  return { ...c, ...identity };
+  return { ...c, ...clipPersonalityFields(identity) };
 }
 
 export function applyProficienciesInCreation(

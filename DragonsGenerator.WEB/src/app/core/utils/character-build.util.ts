@@ -22,6 +22,7 @@ import {
   combinedCasterLevel,
   multiclassSpellSlotsForCasterLevel,
 } from './progression-choices.util';
+import { clipPersonalityField } from './personality-field.util';
 import { collectCasterSources } from './class-spellcasting.util';
 
 export interface CharacterBuildEditingRef {
@@ -370,11 +371,11 @@ export function buildCharacterFromCreation(input: CharacterBuildInput): Characte
       backgroundId: c.backgroundId,
       story: c.story,
       awakened: false,
-      ideal: c.ideal,
-      traits: c.traits,
+      ideal: clipPersonalityField(c.ideal),
+      traits: clipPersonalityField(c.traits),
       alignment: c.alignment,
-      bonds: c.bonds,
-      flaws: c.flaws,
+      bonds: clipPersonalityField(c.bonds),
+      flaws: clipPersonalityField(c.flaws),
       handicap: c.handicap,
       madness: '',
       corruption: { stage1: 0, stage2: 0, stage3: 0, stage4: 0 },

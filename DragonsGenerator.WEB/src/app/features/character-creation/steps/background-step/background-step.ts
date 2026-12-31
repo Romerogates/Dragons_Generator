@@ -36,6 +36,10 @@ import {
   saveCustomBackgroundTemplate,
   type CustomBackgroundTemplate,
 } from '@core/utils/custom-background-templates.util';
+import {
+  PERSONALITY_FIELD_MAX,
+  clipPersonalityField,
+} from '@core/utils/personality-field.util';
 
 // ─── Types locaux ────────────────────────────────────────────────────────────
 
@@ -77,6 +81,7 @@ export class BackgroundStep implements OnInit {
   readonly customIdeal = signal('');
   readonly customBond = signal('');
   readonly customFlaw = signal('');
+  readonly personalityMax = PERSONALITY_FIELD_MAX;
   /** Option : 3 compétences d'historique au lieu de 2 (custom only). */
   readonly customExtraSkill = signal(false);
   readonly savedTemplates = signal<CustomBackgroundTemplate[]>([]);
@@ -270,15 +275,23 @@ export class BackgroundStep implements OnInit {
     this.templateMsg.set('Modèle sauvegardé sur cet appareil.');
   }
 
+  setCustomPersonality(field: 'trait' | 'ideal' | 'bond' | 'flaw', value: string): void {
+    const clipped = clipPersonalityField(value);
+    if (field === 'trait') this.customTrait.set(clipped);
+    else if (field === 'ideal') this.customIdeal.set(clipped);
+    else if (field === 'bond') this.customBond.set(clipped);
+    else this.customFlaw.set(clipped);
+  }
+
   applyTemplate(t: CustomBackgroundTemplate): void {
     this.customBgName.set(t.name);
     this.customPrivilegeName.set(t.privilegeName);
     this.customPrivilegeDesc.set(t.privilegeDesc);
     this.customGold.set(t.gold);
-    this.customTrait.set(t.trait);
-    this.customIdeal.set(t.ideal);
-    this.customBond.set(t.bond);
-    this.customFlaw.set(t.flaw);
+    this.customTrait.set(clipPersonalityField(t.trait));
+    this.customIdeal.set(clipPersonalityField(t.ideal));
+    this.customBond.set(clipPersonalityField(t.bond));
+    this.customFlaw.set(clipPersonalityField(t.flaw));
     this.customExtraSkill.set(!!t.extraSkill);
     this.templateMsg.set(`Modèle « ${t.name} » chargé.`);
   }
@@ -423,10 +436,10 @@ export class BackgroundStep implements OnInit {
       this.customPrivilegeName.set(cr.privilegeName || '');
       this.customPrivilegeDesc.set(cr.privilegeDesc || '');
       this.customGold.set(cr.backgroundCurrency?.or ?? 15);
-      this.customTrait.set(cr.traits || '');
-      this.customIdeal.set(cr.ideal || '');
-      this.customBond.set(cr.bonds || '');
-      this.customFlaw.set(cr.flaws || '');
+      this.customTrait.set(clipPersonalityField(cr.traits || ''));
+      this.customIdeal.set(clipPersonalityField(cr.ideal || ''));
+      this.customBond.set(clipPersonalityField(cr.bonds || ''));
+      this.customFlaw.set(clipPersonalityField(cr.flaws || ''));
       const choose =
         cr.backgroundProficiencies?.skills?.chooseCount ??
         (cr.backgroundProficiencies?.skills as { choose_count?: number } | undefined)?.choose_count ??

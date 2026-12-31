@@ -13,6 +13,22 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '1.512',
+    date: '2026-12-31',
+    title: 'Fiche PDF : Âme et grimoire ensorceleur',
+    player: [
+      'Sur la fiche PDF, l’idéal, les traits, les obligations et les failles tiennent dans la colonne Âme.',
+      'La lignée de l’ensorceleur s’écrit sur la ligne Atavisme du grimoire.',
+      'Les Folies s’écrivent dans leur cadre ; les cercles de Corruption se remplissent selon chaque palier.',
+      'À la création, l’idéal, les traits, les liens et les failles sont limités pour tenir sur la fiche.',
+    ],
+    tech: [
+      '`drawPage3` : `textWrappedFit` colonne Âme (53 mm, 4 lignes) ; Folies en x=402 ; cercles Corruption 4×5.',
+      '`GRIMOIRE_PANEL_SORCERER.line1Y` 229 (règle Atavisme).',
+      '`PERSONALITY_FIELD_MAX` 220 sur identité, historique custom, `applyIdentityInCreation` et build perso.',
+    ],
+  },
+  {
     version: '1.511',
     date: '2026-12-31',
     title: 'Table plus claire, PDF soirée MJ',

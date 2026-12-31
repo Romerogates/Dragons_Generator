@@ -134,6 +134,35 @@ describe('BackgroundStep', () => {
     expect(component.isConfigValid()).toBeTrue();
   });
 
+  it('applies a saved custom template and clips personality fields', () => {
+    component.applyTemplate({
+      id: 'tpl-1',
+      savedAt: '2026-12-31T00:00:00.000Z',
+      name: 'Exilé',
+      privilegeName: 'Réseau',
+      privilegeDesc: 'Contacts',
+      gold: 12,
+      trait: 't'.repeat(240),
+      ideal: 'Libre',
+      bond: 'Clan',
+      flaw: 'Colère',
+      extraSkill: false,
+    });
+    expect(component.customTrait().length).toBe(220);
+    expect(component.customIdeal()).toBe('Libre');
+  });
+
+  it('clips custom personality fields to the sheet length', () => {
+    component.setCustomPersonality('trait', 't'.repeat(240));
+    component.setCustomPersonality('ideal', 'i'.repeat(10));
+    component.setCustomPersonality('bond', 'b'.repeat(240));
+    component.setCustomPersonality('flaw', 'f'.repeat(240));
+    expect(component.customTrait().length).toBe(220);
+    expect(component.customIdeal()).toBe('i'.repeat(10));
+    expect(component.customBond().length).toBe(220);
+    expect(component.customFlaw().length).toBe(220);
+  });
+
   it('isEntrySelected reflects picked personality entry', () => {
     component.selectBackground('bg-erudit');
     component.pickEntry('traits', 'Je cite des textes anciens.');

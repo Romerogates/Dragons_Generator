@@ -8,6 +8,7 @@ import {
   applyAbilityScoresBulk,
   applyAsiChoiceSimple,
   applyCurrencyInCreation,
+  applyIdentityInCreation,
   mergeClassProficienciesInCreation,
   patchSecondaryClassInCreation,
   resetAbilitiesInCreation,
@@ -95,5 +96,14 @@ describe('character-builder-kit.util', () => {
     const merged = mergeClassProficienciesInCreation(bulk, ['wp-epee'], ['tl-kit'], { c1: ['a'] });
     expect(merged.weaponProficiencies).toContain('wp-epee');
     expect(merged.classChoiceAnswers['c1']).toEqual(['a']);
+  });
+
+  it('coupe les textes de personnalité trop longs à l’identité', () => {
+    const next = applyIdentityInCreation(INITIAL_CREATION_STATE, {
+      name: 'Thorin',
+      flaws: 'z'.repeat(240),
+    });
+    expect(next.name).toBe('Thorin');
+    expect(next.flaws.length).toBe(220);
   });
 });

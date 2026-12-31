@@ -138,6 +138,11 @@ describe('IdentityStep', () => {
       expect(setIdentitySpy).toHaveBeenCalledWith({ name: 'Aria' });
     });
 
+    it('clips personality fields to the sheet length', () => {
+      component.updateIdentity('ideal', 'x'.repeat(240));
+      expect(setIdentitySpy).toHaveBeenCalledWith({ ideal: 'x'.repeat(220) });
+    });
+
     it('normalizes sex to M/F/X', () => {
       component.updateSex('F');
       expect(setIdentitySpy).toHaveBeenCalledWith({ sex: 'F' });

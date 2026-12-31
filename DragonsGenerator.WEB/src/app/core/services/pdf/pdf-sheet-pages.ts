@@ -612,17 +612,81 @@ export class PdfSheetPages extends PdfSheetDraw {
       this.textWrapped(pdf, p.background, 37, 137, 120, 8, 4);
     }
 
-    // NOUVEAU : Application de textWrapped pour la colonne de droite (Idéal, Traits, etc.)
-    // Largeur estimée ~55mm pour ne pas déborder, hauteur de ligne 4.5mm
-    const rightColMaxWidth = 65;
-    const rightColLineH = 8.5;
+    // Colonne Âme : lignes du gabarit de x≈400 à x≈561 (~53 mm). Police réduite
+    // si besoin pour faire tenir les textes d'historique (jusqu'à ~213 caractères).
+    const rightColX = 402;
+    const rightColMaxWidth = 53;
+    const rightColMaxLines = 4;
+    const rightColLineH = 3.8;
+    const rightColFont = 8;
+    const rightColMinFont = 6;
 
-    if (p.ideal) this.textWrapped(pdf, p.ideal, 402, 127, rightColMaxWidth, rightColLineH, 2);
-    if (p.traits) this.textWrapped(pdf, p.traits, 402, 199, rightColMaxWidth, rightColLineH, 2);
-    if (p.alignment) this.text(pdf, p.alignment, 402, 270); // Alignement (court)
-    if (p.bonds) this.textWrapped(pdf, p.bonds, 402, 316, rightColMaxWidth, rightColLineH, 2);
-    if (p.flaws) this.textWrapped(pdf, p.flaws, 402, 388, rightColMaxWidth, rightColLineH, 2);
-    if (p.handicap) this.textWrapped(pdf, p.handicap, 402, 459, rightColMaxWidth, rightColLineH);
+    if (p.ideal) {
+      this.textWrappedFit(
+        pdf,
+        p.ideal,
+        rightColX,
+        127,
+        rightColMaxWidth,
+        rightColMaxLines,
+        rightColLineH,
+        rightColFont,
+        rightColMinFont,
+      );
+    }
+    if (p.traits) {
+      this.textWrappedFit(
+        pdf,
+        p.traits,
+        rightColX,
+        199,
+        rightColMaxWidth,
+        rightColMaxLines,
+        rightColLineH,
+        rightColFont,
+        rightColMinFont,
+      );
+    }
+    if (p.alignment) this.text(pdf, p.alignment, rightColX, 270);
+    if (p.bonds) {
+      this.textWrappedFit(
+        pdf,
+        p.bonds,
+        rightColX,
+        316,
+        rightColMaxWidth,
+        rightColMaxLines,
+        rightColLineH,
+        rightColFont,
+        rightColMinFont,
+      );
+    }
+    if (p.flaws) {
+      this.textWrappedFit(
+        pdf,
+        p.flaws,
+        rightColX,
+        388,
+        rightColMaxWidth,
+        rightColMaxLines,
+        rightColLineH,
+        rightColFont,
+        rightColMinFont,
+      );
+    }
+    if (p.handicap) {
+      this.textWrappedFit(
+        pdf,
+        p.handicap,
+        rightColX,
+        459,
+        rightColMaxWidth,
+        3,
+        rightColLineH,
+        rightColFont,
+        rightColMinFont,
+      );
+    }
 
     if (p.story) {
       pdf.setFontSize(8);
@@ -634,21 +698,42 @@ export class PdfSheetPages extends PdfSheetDraw {
       this.textWrapped(pdf, cleanedStory, 72, 441, 97, 8.4);
     }
 
-    // Bas de page 3 : éveil / folies / corruption (pas le sexe — hors gabarit « Épopée »).
+    // Folies = zone de texte libre (colonne Âme). Corruption = 4×5 cercles, pas un compteur.
     pdf.setFontSize(8);
     if (p.awakened) {
       this.text(pdf, 'Éveil : oui', 38, 560);
     }
     if (p.madness?.trim()) {
-      this.textWrapped(pdf, `Folies : ${p.madness.trim()}`, 38, 570, 120, 7, 2);
+      this.textWrappedFit(
+        pdf,
+        p.madness.trim(),
+        rightColX,
+        553,
+        rightColMaxWidth,
+        4,
+        rightColLineH,
+        8,
+        6,
+      );
     }
-    const corr = p.corruption;
-    if (corr) {
-      const stages = [corr.stage1, corr.stage2, corr.stage3, corr.stage4]
-        .map((n, i) => `P${i + 1}:${n ?? 0}`)
-        .join(' ');
-      this.text(pdf, `Corruption ${stages}`, 402, 560);
-    }
+    this.drawCorruptionCircles(pdf, p.corruption);
+  }
+
+  /** Remplit les cercles de Corruption (paliers 1–4, 0 à 5 cases). */
+  drawCorruptionCircles(
+    pdf: jsPDF,
+    corr: Character['personality']['corruption'] | undefined,
+  ): void {
+    if (!corr) return;
+    const xs = [424, 440, 455, 471, 486];
+    const ys = [673, 688, 704, 720];
+    const stages = [corr.stage1, corr.stage2, corr.stage3, corr.stage4];
+    stages.forEach((raw, row) => {
+      const filled = Math.max(0, Math.min(5, Math.round(raw ?? 0)));
+      for (let i = 0; i < filled; i++) {
+        this.drawFilledCircle(pdf, xs[i]!, ys[row]!, 1.8);
+      }
+    });
   }
 
   // =========================================================================
