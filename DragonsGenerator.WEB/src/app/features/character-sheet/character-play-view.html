@@ -1,4 +1,4 @@
-@if (character(); as c) {
+@if (sheet(); as c) {
   <div class="space-y-4">
     @if (showIdentity()) {
       <header class="px-1">
@@ -13,99 +13,102 @@
       </header>
     }
 
-    <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-      <div class="bg-[#171b22] border border-slate-700/50 rounded-xl p-3 text-center" data-testid="compact-hp">
-        <div class="text-[9px] font-black uppercase tracking-widest text-red-500/80 mb-1">PV</div>
-        @if (editable()) {
-          <div class="flex items-center justify-center gap-1">
+    <div
+      class="sticky z-20 top-[var(--dg-sticky-top)] -mx-1 rounded-2xl border border-slate-800 bg-[#141820]/95 p-2 backdrop-blur-sm"
+      data-testid="compact-combat-bar"
+    >
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div class="bg-[#171b22] border border-slate-700/50 rounded-xl p-2.5 text-center col-span-2 sm:col-span-1" data-testid="compact-hp">
+          <div class="text-[9px] font-black uppercase tracking-widest text-red-500/80 mb-1">PV</div>
+          @if (editable()) {
+            <div class="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                class="min-h-11 min-w-11 rounded-xl border border-slate-600 text-lg text-slate-200 hover:border-red-500/50"
+                aria-label="Retirer 1 PV"
+                (click)="adjustHp(-1)"
+              >
+                −
+              </button>
+              <input
+                type="number"
+                class="w-16 bg-slate-900 border border-slate-600 rounded-xl px-1 py-2 text-center text-2xl font-serif text-red-400"
+                [value]="c.vitality.hitPointsCurrent"
+                (change)="setHpFromInput($any($event.target).value)"
+                [attr.max]="c.vitality.hitPointsMax"
+                min="0"
+                aria-label="Points de vie actuels"
+              />
+              <button
+                type="button"
+                class="min-h-11 min-w-11 rounded-xl border border-slate-600 text-lg text-slate-200 hover:border-emerald-500/50"
+                aria-label="Ajouter 1 PV"
+                (click)="adjustHp(1)"
+              >
+                +
+              </button>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-1">/ {{ c.vitality.hitPointsMax }}</div>
+          } @else {
+            <div class="text-2xl font-serif text-red-400">
+              {{ c.vitality.hitPointsCurrent }}/{{ c.vitality.hitPointsMax }}
+            </div>
+          }
+          @if (c.vitality.hitPointsTemporary) {
+            <div class="text-[10px] text-sky-400">
+              +{{ c.vitality.hitPointsTemporary }} temporaires
+            </div>
+          }
+        </div>
+        <div class="bg-[#171b22] border border-slate-700/50 rounded-xl p-2.5 text-center">
+          <div class="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">CA</div>
+          <div class="text-2xl font-serif text-slate-100">{{ c.defense.armorClass }}</div>
+          <div class="text-[10px] text-slate-500 truncate">{{ c.defense.armorType }}</div>
+        </div>
+        <div class="bg-[#171b22] border border-slate-700/50 rounded-xl p-2.5 text-center">
+          <div class="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">Init</div>
+          <div class="text-2xl font-serif text-amber-300">
+            {{ c.initiative >= 0 ? '+' : '' }}{{ c.initiative }}
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-4 gap-2 mt-2">
+        <div class="bg-[#171b22] border border-slate-700/50 rounded-xl px-2 py-1.5 text-center">
+          <div class="text-[9px] font-black uppercase tracking-widest text-slate-500">Maîtrise</div>
+          <div class="text-sm font-serif text-slate-200">+{{ c.proficiencyBonus }}</div>
+        </div>
+        <div class="bg-[#171b22] border border-slate-700/50 rounded-xl px-2 py-1.5 text-center">
+          <div class="text-[9px] font-black uppercase tracking-widest text-slate-500">Perc.</div>
+          <div class="text-sm font-serif text-slate-200">{{ c.senses.passivePerception }}</div>
+        </div>
+        <div class="bg-[#171b22] border border-slate-700/50 rounded-xl px-2 py-1.5 text-center">
+          <div class="text-[9px] font-black uppercase tracking-widest text-slate-500">VD</div>
+          <div class="text-sm font-serif text-slate-200">{{ c.movement.walk }} m</div>
+        </div>
+        <div
+          class="bg-[#171b22] border border-slate-700/50 rounded-xl px-2 py-1.5 text-center"
+          data-testid="compact-inspiration"
+        >
+          <div class="text-[9px] font-black uppercase tracking-widest text-slate-500">Inspi.</div>
+          @if (editable()) {
             <button
               type="button"
-              class="min-h-9 min-w-9 rounded-lg border border-slate-600 text-slate-300 hover:border-red-500/50"
-              aria-label="Retirer 1 PV"
-              (click)="adjustHp(-1)"
+              class="min-h-9 px-2 rounded-lg text-sm font-bold border transition-colors"
+              [class]="
+                c.vitality.inspiration
+                  ? 'border-amber-500/60 bg-amber-950/40 text-amber-300'
+                  : 'border-slate-600 text-slate-400 hover:border-amber-500/40'
+              "
+              (click)="toggleInspiration()"
             >
-              −
+              {{ c.vitality.inspiration ? 'Oui' : 'Non' }}
             </button>
-            <input
-              type="number"
-              class="w-14 bg-slate-900 border border-slate-600 rounded-lg px-1 py-1 text-center text-lg font-serif text-red-400"
-              [value]="c.vitality.hitPointsCurrent"
-              (change)="setHpFromInput($any($event.target).value)"
-              [attr.max]="c.vitality.hitPointsMax"
-              min="0"
-              aria-label="Points de vie actuels"
-            />
-            <button
-              type="button"
-              class="min-h-9 min-w-9 rounded-lg border border-slate-600 text-slate-300 hover:border-emerald-500/50"
-              aria-label="Ajouter 1 PV"
-              (click)="adjustHp(1)"
-            >
-              +
-            </button>
-          </div>
-          <div class="text-[10px] text-slate-500 mt-1">/ {{ c.vitality.hitPointsMax }}</div>
-        } @else {
-          <div class="text-lg font-serif text-red-400">
-            {{ c.vitality.hitPointsCurrent }}/{{ c.vitality.hitPointsMax }}
-          </div>
-        }
-        @if (c.vitality.hitPointsTemporary) {
-          <div class="text-[10px] text-sky-400">
-            +{{ c.vitality.hitPointsTemporary }} temporaires
-          </div>
-        }
-      </div>
-      <div class="bg-[#171b22] border border-slate-700/50 rounded-xl p-3 text-center">
-        <div class="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">CA</div>
-        <div class="text-lg font-serif text-slate-200">{{ c.defense.armorClass }}</div>
-        <div class="text-[10px] text-slate-500 truncate">{{ c.defense.armorType }}</div>
-      </div>
-      <div class="bg-[#171b22] border border-slate-700/50 rounded-xl p-3 text-center">
-        <div class="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">Init</div>
-        <div class="text-lg font-serif text-amber-300">
-          {{ c.initiative >= 0 ? '+' : '' }}{{ c.initiative }}
+          } @else {
+            <div class="text-sm font-serif text-slate-200">
+              {{ c.vitality.inspiration ? 'Oui' : 'Non' }}
+            </div>
+          }
         </div>
-      </div>
-      <div class="bg-[#171b22] border border-slate-700/50 rounded-xl p-3 text-center">
-        <div class="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">Maîtrise</div>
-        <div class="text-lg font-serif text-slate-200">+{{ c.proficiencyBonus }}</div>
-      </div>
-      <div class="bg-[#171b22] border border-slate-700/50 rounded-xl p-3 text-center">
-        <div class="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">
-          Perception
-        </div>
-        <div class="text-lg font-serif text-slate-200">{{ c.senses.passivePerception }}</div>
-      </div>
-      <div class="bg-[#171b22] border border-slate-700/50 rounded-xl p-3 text-center">
-        <div class="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">VD</div>
-        <div class="text-lg font-serif text-slate-200">{{ c.movement.walk }} m</div>
-      </div>
-      <div
-        class="bg-[#171b22] border border-slate-700/50 rounded-xl p-3 text-center"
-        data-testid="compact-inspiration"
-      >
-        <div class="text-[9px] font-black uppercase tracking-widest text-slate-500 mb-1">
-          Inspiration
-        </div>
-        @if (editable()) {
-          <button
-            type="button"
-            class="min-h-9 px-3 rounded-lg text-sm font-bold border transition-colors"
-            [class]="
-              c.vitality.inspiration
-                ? 'border-amber-500/60 bg-amber-950/40 text-amber-300'
-                : 'border-slate-600 text-slate-400 hover:border-amber-500/40'
-            "
-            (click)="toggleInspiration()"
-          >
-            {{ c.vitality.inspiration ? 'Oui' : 'Non' }}
-          </button>
-        } @else {
-          <div class="text-lg font-serif text-slate-200">
-            {{ c.vitality.inspiration ? 'Oui' : 'Non' }}
-          </div>
-        }
       </div>
     </div>
 
@@ -127,37 +130,30 @@
     @if (c.attacks.length) {
       <section class="bg-[#1b2028] border border-slate-800 rounded-2xl p-4">
         <h3 class="text-[10px] font-black uppercase tracking-widest text-amber-500 mb-3">Attaques</h3>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="text-[10px] uppercase tracking-widest text-slate-500">
-              <tr>
-                <th class="pb-2 pr-3">Nom</th>
-                <th class="pb-2 pr-3">Bonus</th>
-                <th class="pb-2 pr-3">Dégâts</th>
-                <th class="pb-2">Portée</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (atk of c.attacks; track atk.name + atk.damage) {
-                <tr class="border-t border-slate-800/80 text-slate-200">
-                  <td class="py-2 pr-3">
-                    {{ atk.name }}
-                    @if (atk.properties?.length) {
-                      <span class="block text-[10px] text-slate-500">{{
-                        atk.properties?.join(', ')
-                      }}</span>
-                    }
-                  </td>
-                  <td class="py-2 pr-3 text-amber-300">
-                    {{ atk.attackBonus >= 0 ? '+' : '' }}{{ atk.attackBonus }}
-                  </td>
-                  <td class="py-2 pr-3">{{ atk.damage }} {{ atk.damageType }}</td>
-                  <td class="py-2 text-slate-400">{{ atk.range }}</td>
-                </tr>
+        <ul class="space-y-2">
+          @for (atk of c.attacks; track atk.name + atk.damage) {
+            <li
+              class="rounded-xl border border-slate-800 bg-[#171b22] px-3 py-2.5"
+              data-testid="compact-attack"
+            >
+              <div class="flex items-baseline justify-between gap-3">
+                <p class="text-sm font-bold text-slate-100">{{ atk.name }}</p>
+                <p class="text-lg font-serif text-amber-300 shrink-0">
+                  {{ atk.attackBonus >= 0 ? '+' : '' }}{{ atk.attackBonus }}
+                </p>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">
+                {{ atk.damage }} {{ atk.damageType }}
+                @if (atk.range) {
+                  · {{ atk.range }}
+                }
+              </p>
+              @if (atk.properties?.length) {
+                <p class="text-[10px] text-slate-500 mt-0.5">{{ atk.properties?.join(', ') }}</p>
               }
-            </tbody>
-          </table>
-        </div>
+            </li>
+          }
+        </ul>
       </section>
     }
 
@@ -214,7 +210,7 @@
             <div class="flex flex-wrap gap-2">
               @for (slot of sc.spellSlots; track slot.level) {
                 <div
-                  class="text-[11px] px-2.5 py-1.5 rounded-lg bg-[#171b22] border border-slate-700 text-slate-300 flex items-center gap-2"
+                  class="text-sm px-3 py-2 rounded-xl bg-[#171b22] border border-slate-700 text-slate-300 flex items-center gap-2 min-h-11"
                 >
                   <span>
                     Niv. {{ slot.level }} —
@@ -226,7 +222,7 @@
                   @if (editable()) {
                     <button
                       type="button"
-                      class="min-h-8 min-w-8 rounded border border-slate-600 text-slate-300 disabled:opacity-40"
+                      class="min-h-11 min-w-11 rounded-lg border border-slate-600 text-slate-200 disabled:opacity-40"
                       [disabled]="slot.used <= 0"
                       aria-label="Restaurer un emplacement"
                       (click)="restoreSpellSlot(slot.level, slot.used)"
@@ -235,7 +231,7 @@
                     </button>
                     <button
                       type="button"
-                      class="min-h-8 min-w-8 rounded border border-slate-600 text-slate-300 disabled:opacity-40"
+                      class="min-h-11 min-w-11 rounded-lg border border-slate-600 text-slate-200 disabled:opacity-40"
                       [disabled]="slot.used >= slot.max"
                       aria-label="Dépenser un emplacement"
                       (click)="spendSpellSlot(slot.level, slot.max, slot.used)"
@@ -267,7 +263,7 @@
                   @if (editable()) {
                     <button
                       type="button"
-                      class="min-h-8 min-w-8 rounded border border-violet-700 text-violet-200 disabled:opacity-40"
+                      class="min-h-11 min-w-11 rounded-lg border border-violet-700 text-violet-200 disabled:opacity-40"
                       [disabled]="slot.used <= 0"
                       aria-label="Restaurer un emplacement de pacte"
                       (click)="restoreSpellSlot(slot.level, slot.used, true)"
@@ -276,7 +272,7 @@
                     </button>
                     <button
                       type="button"
-                      class="min-h-8 min-w-8 rounded border border-violet-700 text-violet-200 disabled:opacity-40"
+                      class="min-h-11 min-w-11 rounded-lg border border-violet-700 text-violet-200 disabled:opacity-40"
                       [disabled]="slot.used >= slot.max"
                       aria-label="Dépenser un emplacement de pacte"
                       (click)="spendSpellSlot(slot.level, slot.max, slot.used, true)"
@@ -307,9 +303,9 @@
                 <h5 class="text-[10px] font-bold uppercase tracking-widest text-slate-600 mb-1">
                   {{ group.title }}
                 </h5>
-                <ul class="text-sm text-slate-300 space-y-1">
+                <ul class="space-y-1.5">
                   @for (sp of group.spells; track sp.refId) {
-                    <li>
+                    <li class="rounded-xl border border-slate-800 bg-[#171b22] px-3 py-2 min-h-11">
                       @if (sp.refId) {
                         <a
                           class="font-bold text-amber-400/95 hover:text-amber-300 hover:underline underline-offset-2"
@@ -345,10 +341,17 @@
       <section class="bg-[#1b2028] border border-slate-800 rounded-2xl p-4 space-y-3">
         <h3 class="text-[10px] font-black uppercase tracking-widest text-amber-500">Aptitudes</h3>
         @for (feat of c.features; track feat.refId || feat.name) {
-          <div>
-            <p class="text-sm font-bold text-slate-100">{{ feat.name }}</p>
+          <div class="rounded-xl border border-slate-800 bg-[#171b22] px-3 py-2">
+            <div class="flex items-baseline justify-between gap-2">
+              <p class="text-sm font-bold text-slate-100">{{ feat.name }}</p>
+              @if (feat.uses) {
+                <span class="text-xs font-bold text-amber-400 shrink-0 tabular-nums">
+                  {{ feat.uses.current }}/{{ feat.uses.max }}
+                </span>
+              }
+            </div>
             @if (feat.desc) {
-              <p class="text-[12px] text-slate-400 leading-relaxed">{{ feat.desc }}</p>
+              <p class="text-[12px] text-slate-400 leading-relaxed mt-0.5">{{ feat.desc }}</p>
             }
           </div>
         }

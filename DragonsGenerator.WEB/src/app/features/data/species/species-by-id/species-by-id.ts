@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
   OnInit,
   signal,
   CUSTOM_ELEMENTS_SCHEMA,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -30,13 +32,14 @@ import { GameIdLabelPipe } from '@shared/pipes/game-id-label.pipe';
 export class SpeciesById implements OnInit {
   private dataService = inject(DataService);
   private route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   species = signal<Species | null>(null);
   isLoading = signal<boolean>(true);
   error = signal<string | null>(null);
   /** Catalogue langues : id → nom affichable. */
   private readonly languageIdToName = signal<Map<string, string>>(new Map());
-  private readonly speciesIds = signal<string[]>([]);
+  private readonly speciesCatalog = signal<{ id: string; name: string }[]>([]);
 
   readonly nativeLanguageLabels = computed(() => {
     const fixed = this.species()?.languages?.fixed ?? [];
@@ -54,27 +57,32 @@ export class SpeciesById implements OnInit {
 
   readonly nextEntry = computed(() => {
     const sp = this.species();
-    const ids = this.speciesIds();
-    if (!sp || ids.length < 2) return null;
-    const idx = ids.indexOf(sp.id);
+    const catalog = this.speciesCatalog();
+    if (!sp || catalog.length < 2) return null;
+    const idx = catalog.findIndex((s) => s.id === sp.id);
     if (idx < 0) return null;
-    const nextId = ids[(idx + 1) % ids.length];
-    if (!nextId || nextId === sp.id) return null;
-    return { label: 'Suivante', path: `/species/${nextId}` };
+    const next = catalog[(idx + 1) % catalog.length];
+    if (!next || next.id === sp.id) return null;
+    return { label: next.name, path: `/species/${next.id}` };
   });
 
   ngOnInit(): void {
-    this.dataService.getSpecies().subscribe({
-      next: (list) => this.speciesIds.set(list.map((s) => s.id)),
-      error: () => this.speciesIds.set([]),
+    this.dataService
+      .getSpecies()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (list) => this.speciesCatalog.set(list.map((s) => ({ id: s.id, name: s.name }))),
+        error: () => this.speciesCatalog.set([]),
+      });
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const id = params.get('id');
+      if (!id) {
+        this.error.set("Identifiant d'espèce manquant.");
+        this.isLoading.set(false);
+        return;
+      }
+      this.loadSpecies(id);
     });
-    const id = this.route.snapshot.paramMap.get('id');
-    if (!id) {
-      this.error.set("Identifiant d'espèce manquant.");
-      this.isLoading.set(false);
-      return;
-    }
-    this.loadSpecies(id);
   }
 
   loadSpecies(id: string): void {

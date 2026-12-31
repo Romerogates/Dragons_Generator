@@ -97,6 +97,14 @@ describe('CampaignHubSheetsService', () => {
     expect(svc.memberCharacterLoadingId()).toBeNull();
   });
 
+  it('viewMyTableHeroSheet ouvre la fiche compacte du joueur', () => {
+    svc.viewMyTableHeroSheet();
+    expect(setCurrent).toHaveBeenCalled();
+    const opts = setCurrent.calls.mostRecent().args[1] as { preferCompact?: boolean };
+    expect(opts.preferCompact).toBeTrue();
+    expect(navigate).toHaveBeenCalledWith(['/character-sheet']);
+  });
+
   it('viewMemberCharacter no-op sans campagne', () => {
     campaignSig.set(null);
     svc.viewMemberCharacter(member(), 'approved');

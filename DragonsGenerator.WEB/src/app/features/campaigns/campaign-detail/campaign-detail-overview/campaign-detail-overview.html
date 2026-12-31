@@ -66,6 +66,12 @@
       }
     </p>
 
+    @if (nextSchedule(); as sched) {
+      <div class="relative mt-4">
+        <app-rsvp-presence-board [rsvps]="sched.rsvps ?? []" [members]="rsvpMembers()" />
+      </div>
+    }
+
     <div class="relative mt-5 sm:mt-10 flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3">
       @if (liveSession(); as live) {
         <button
@@ -246,6 +252,7 @@
         [nextSession]="nextSession()"
         [lastHandoutTitle]="lastHandoutTitle()"
         (levelUp)="levelUp.emit()"
+        (openHero)="openOwnHero.emit()"
       />
     }
   </div>

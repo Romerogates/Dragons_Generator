@@ -43,7 +43,11 @@ export class CampaignHubSheetsService {
     return this.memberCharacterLoadingId() === this.memberLoadingKey(memberId, scope);
   }
 
-  viewMemberCharacter(member: CampaignMember, scope: 'proposed' | 'approved'): void {
+  viewMemberCharacter(
+    member: CampaignMember,
+    scope: 'proposed' | 'approved',
+    opts?: { preferCompact?: boolean; returnUrl?: string },
+  ): void {
     const key = this.memberLoadingKey(member.id, scope);
     if (this.memberCharacterLoadingId() === key) return;
     const campaignId = this.hub.campaign()?.id;
@@ -58,7 +62,8 @@ export class CampaignHubSheetsService {
             scope === 'proposed'
               ? `Proposition de ${member.displayName}`
               : 'Personnage de campagne',
-          returnUrl: `/campaigns/${campaignId}?tab=players`,
+          returnUrl: opts?.returnUrl ?? `/campaigns/${campaignId}?tab=players`,
+          preferCompact: opts?.preferCompact,
           proposalReview:
             scope === 'proposed'
               ? {
@@ -75,6 +80,19 @@ export class CampaignHubSheetsService {
         this.memberCharacterLoadingId.set(null);
         this.hub.error.set("Impossible d'ouvrir la fiche.");
       },
+    });
+  }
+
+  /** Fiche compacte du héros approuvé du joueur (PV, sorts, actions). */
+  viewMyTableHeroSheet(): void {
+    const campaign = this.hub.campaign();
+    const uid = this.auth.user()?.id;
+    if (!campaign || !uid) return;
+    const mine = (campaign.members ?? []).find((m) => m.userId === uid);
+    if (!mine?.approvedCharacterId) return;
+    this.viewMemberCharacter(mine, 'approved', {
+      preferCompact: true,
+      returnUrl: `/campaigns/${campaign.id}`,
     });
   }
 

@@ -152,18 +152,18 @@ export class CharacterSheet implements OnInit, OnDestroy {
       this.consultSourceLabel.set(this.handoff.peekSourceLabel());
       this.consultReturnUrl.set(this.handoff.peekReturnUrl());
       this.proposalReview.set(this.handoff.peekProposalReview());
-      // Consult : conserver le mode de vue préféré (Compacte autorisée).
+      const fromPlay = (this.consultReturnUrl() ?? '').includes('/play');
+      if (this.handoff.peekPreferCompact() || fromPlay) {
+        this.viewMode.set('ui');
+      }
 
-      try {
-        const url = await this.pdfService.generatePdfBlob(character);
-        this.pdfRawUrl.set(url);
-      } catch (e) {
-        console.error(e);
-        this.pdfFailed.set(true);
-        if (this.viewMode() === 'illustrated') {
-          /* fallback JPEG géré dans le template */
-        } else {
-          this.viewMode.set('ui');
+      if (this.viewMode() === 'illustrated') {
+        try {
+          const url = await this.pdfService.generatePdfBlob(character);
+          this.pdfRawUrl.set(url);
+        } catch (e) {
+          console.error(e);
+          this.pdfFailed.set(true);
         }
       }
     } finally {

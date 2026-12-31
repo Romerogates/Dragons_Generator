@@ -25,4 +25,5 @@ export class CampaignPlayerSheet {
   readonly nextSession = input<CampaignSession | null>(null);
   readonly lastHandoutTitle = input<string | null>(null);
   readonly levelUp = output<void>();
+  readonly openHero = output<void>();
 }

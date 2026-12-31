@@ -101,6 +101,37 @@ describe('CampaignHubPdfService', () => {
     expect(errorSig()).toBeNull();
   });
 
+  it('exportSessionEveningPdf et pack unifié génèrent le PDF d’une session', async () => {
+    const data = emptyCampaignData();
+    data.sessions = [
+      {
+        id: 's1',
+        title: 'Soir',
+        scheduledAt: '2026-01-15T20:00:00Z',
+        notes: 'Prep MJ',
+        location: 'Salon',
+      },
+    ];
+    campaignSig.set(
+      campaign({
+        data,
+        members: [
+          {
+            id: 'm1',
+            userId: 'u1',
+            displayName: 'Lila',
+            role: 'player',
+            proposalStatus: 'approved',
+            xpEarnedInCampaign: 20,
+          },
+        ],
+      }),
+    );
+    await svc.exportSessionEveningPdf('s1');
+    await svc.exportSessionUnifiedPack('s1');
+    expect(errorSig()).toBeNull();
+  });
+
   it('loadPackPreview hors propriétaire n’ouvre pas le chargement', () => {
     campaignSig.set(campaign({ isOwner: false, role: 'player' }));
     svc.loadPackPreview();

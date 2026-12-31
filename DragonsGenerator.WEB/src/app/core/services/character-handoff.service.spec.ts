@@ -27,7 +27,19 @@ describe('CharacterHandoffService', () => {
     expect(service.peekMode()).toBe('consult');
     expect(service.peekSourceLabel()).toBe('Pré-tiré');
     expect(service.peekReturnUrl()).toBe('/campaigns/1/play');
+    expect(service.peekPreferCompact()).toBeFalse();
     expect(service.peekProposalReview()).toBeNull();
+  });
+
+  it('stores preferCompact for table play', () => {
+    service.setCurrent({ name: 'Lyra' } as Character, {
+      mode: 'consult',
+      returnUrl: '/campaigns/1/play',
+      preferCompact: true,
+    });
+    expect(service.peekPreferCompact()).toBeTrue();
+    service.clearCurrent();
+    expect(service.peekPreferCompact()).toBeFalse();
   });
 
   it('stores proposal review context for DM accept/reject', () => {
@@ -60,6 +72,7 @@ describe('CharacterHandoffService', () => {
     expect(service.peekMode()).toBe('own');
     expect(service.peekSourceLabel()).toBeNull();
     expect(service.peekReturnUrl()).toBeNull();
+    expect(service.peekPreferCompact()).toBeFalse();
     expect(service.peekProposalReview()).toBeNull();
   });
 

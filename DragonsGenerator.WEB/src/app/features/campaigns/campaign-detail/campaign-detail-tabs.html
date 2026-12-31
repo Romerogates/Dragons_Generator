@@ -21,7 +21,8 @@
             [isOwner]="vm.mjUi(c)"
             [liveSession]="vm.activePlaySession() ?? null"
             [nextSession]="vm.nextHubTable()?.source === 'session' ? vm.nextPlannedSession() : null"
-            [nextSchedule]="vm.nextHubTable()?.source === 'schedule' ? { title: vm.nextHubTable()!.title, startsAt: vm.nextHubTable()!.at, rsvpSummary: vm.nextHubTable()!.rsvpSummary } : null"
+            [nextSchedule]="vm.nextHubTable()?.source === 'schedule' ? { title: vm.nextHubTable()!.title, startsAt: vm.nextHubTable()!.at, rsvpSummary: vm.nextHubTable()!.rsvpSummary, rsvps: vm.nextHubTable()!.rsvps } : null"
+            [rsvpMembers]="vm.calendarRsvpMembers()"
             [liveSessionDateLabel]="vm.activePlaySession() ? vm.formatSessionDate(vm.activePlaySession()!.scheduledAt) : ''"
             [liveSessionModeLabel]="vm.activePlaySession() ? vm.sessionModeLabel(vm.activePlaySession()!.mode) : ''"
             [nextSessionDateLabel]="vm.nextHubTable()?.source === 'session' ? vm.formatSessionDate(vm.nextHubTable()!.at) : ''"
@@ -69,6 +70,7 @@
             (goHandouts)="vm.hubNav.setTab('handouts')"
             (firstSessionAction)="vm.onFirstSessionAction($event)"
             (levelUp)="vm.roster.openLevelUpFromXp()"
+            (openOwnHero)="vm.hubSheets.viewMyTableHeroSheet()"
           />
         }
 
@@ -108,6 +110,7 @@
             [scheduleEvents]="c.data.scheduleEvents ?? []"
             [heroOptions]="vm.calendarHeroOptions()"
             [currentUserId]="vm.currentUserId()"
+            [rsvpMembers]="vm.calendarRsvpMembers()"
             [focusEventId]="vm.hubNav.focusScheduleEventId()"
             (scheduleEventsChange)="vm.table.onScheduleEventsChange($event)"
             (rsvpChange)="vm.table.onScheduleRsvp($event)"

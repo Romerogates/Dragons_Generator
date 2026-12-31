@@ -59,6 +59,87 @@ export class CharacterPlayView {
   readonly abilityKeys = ABILITY_KEYS;
   readonly abilityLabel = ABILITY_KEY_TO_LABEL;
 
+  /** Fiches table / e2e parfois incomplètes : évite de casser PV, CA, attaques. */
+  readonly sheet = computed((): Character => {
+    const c = this.character();
+    return {
+      ...c,
+      vitality: c.vitality ?? {
+        hitPointsMax: 0,
+        hitPointsCurrent: 0,
+        hitPointsTemporary: 0,
+        woundThreshold: 0,
+        hitDice: [],
+        fatigue: 0,
+        deathSaves: { successes: 0, failures: 0 },
+        inspiration: false,
+      },
+      defense: c.defense ?? {
+        armorClass: 10,
+        armorType: '—',
+        hasShield: false,
+        resistances: [],
+        immunities: [],
+        vulnerabilities: [],
+        conditionImmunities: [],
+        harmfulStates: [],
+      },
+      movement: c.movement ?? {
+        walk: 0,
+        climb: 0,
+        swim: 0,
+        jumpHeight: 0,
+        jumpLength: 0,
+      },
+      senses: c.senses ?? {
+        passivePerception: 10,
+        hasDarkvision: false,
+        darkvisionRadius: 0,
+      },
+      abilities: c.abilities ?? {
+        force: 10,
+        dexterite: 10,
+        constitution: 10,
+        intelligence: 10,
+        sagesse: 10,
+        charisme: 10,
+      },
+      abilityModifiers: c.abilityModifiers ?? {
+        force: 0,
+        dexterite: 0,
+        constitution: 0,
+        intelligence: 0,
+        sagesse: 0,
+        charisme: 0,
+      },
+      attacks: c.attacks ?? [],
+      features: c.features ?? [],
+      equipment: c.equipment ?? [],
+      knownSpells: c.knownSpells ?? [],
+      classes: c.classes ?? [],
+      currency: c.currency ?? { cuivre: 0, argent: 0, or: 0, platine: 0 },
+      personality: c.personality ?? {
+        description: '',
+        sex: 'X',
+        background: '',
+        story: '',
+        awakened: false,
+        ideal: '',
+        traits: '',
+        alignment: '',
+        bonds: '',
+        flaws: '',
+        handicap: '',
+        madness: '',
+        corruption: { stage1: 0, stage2: 0, stage3: 0, stage4: 0 },
+        backgroundId: null,
+      },
+      proficiencyBonus: c.proficiencyBonus ?? 2,
+      initiative: c.initiative ?? 0,
+      totalLevel: c.totalLevel ?? 1,
+    };
+  });
+
   /** Libellé FR même si l’API / builder stocke un code (wis, int…). */
   abilityDisplay(ability: string | null | undefined): string {
     if (!ability) return '—';

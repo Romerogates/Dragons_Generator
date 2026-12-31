@@ -5,6 +5,7 @@ const CURRENT_KEY = 'dragons-current-character';
 const MODE_KEY = 'dragons-current-character-mode';
 const SOURCE_KEY = 'dragons-current-character-source';
 const RETURN_KEY = 'dragons-current-character-return';
+const COMPACT_KEY = 'dragons-current-character-compact';
 const PROPOSAL_KEY = 'dragons-current-character-proposal';
 const META_KEY = 'dragons-current-character-meta';
 const EDIT_KEY = 'dragons-edit-character';
@@ -26,6 +27,8 @@ export interface CharacterHandoffOptions {
   sourceLabel?: string;
   /** Après consultation, retour préféré (ex. table /play). */
   returnUrl?: string;
+  /** Ouvre la fiche compacte (PV, sorts, actions) — table / session. */
+  preferCompact?: boolean;
   /** Si défini, la fiche consultée propose Accepter / Refuser. */
   proposalReview?: CharacterProposalReview;
 }
@@ -65,6 +68,11 @@ export class CharacterHandoffService {
         sessionStorage.setItem(RETURN_KEY, options.returnUrl);
       } else {
         sessionStorage.removeItem(RETURN_KEY);
+      }
+      if (options?.preferCompact) {
+        sessionStorage.setItem(COMPACT_KEY, '1');
+      } else {
+        sessionStorage.removeItem(COMPACT_KEY);
       }
       if (options?.proposalReview) {
         sessionStorage.setItem(PROPOSAL_KEY, JSON.stringify(options.proposalReview));
@@ -118,6 +126,15 @@ export class CharacterHandoffService {
     }
   }
 
+  peekPreferCompact(): boolean {
+    try {
+      if (!this.isHandoffFresh()) return false;
+      return sessionStorage.getItem(COMPACT_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
   peekProposalReview(): CharacterProposalReview | null {
     try {
       if (!this.isHandoffFresh()) return null;
@@ -156,6 +173,7 @@ export class CharacterHandoffService {
     sessionStorage.removeItem(MODE_KEY);
     sessionStorage.removeItem(SOURCE_KEY);
     sessionStorage.removeItem(RETURN_KEY);
+    sessionStorage.removeItem(COMPACT_KEY);
     sessionStorage.removeItem(PROPOSAL_KEY);
     sessionStorage.removeItem(META_KEY);
   }

@@ -242,6 +242,11 @@ export class CampaignHubViewService {
   readonly calendarHeroOptions = computed((): CalendarHeroOption[] =>
     hubView.calendarHeroOptions(this.hub.campaign()),
   );
+  readonly calendarRsvpMembers = computed(() =>
+    (this.hub.campaign()?.members ?? [])
+      .filter((m) => m.role !== 'spectator')
+      .map((m) => ({ userId: m.userId, displayName: m.displayName })),
+  );
   readonly publishedHandoutsCount = computed(
     () => (this.hub.campaign()?.data.handouts ?? []).filter((h) => h.published).length,
   );

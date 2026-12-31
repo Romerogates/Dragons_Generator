@@ -209,4 +209,32 @@ describe('CharacterPlayView', () => {
     expect(skillLink).toBeTruthy();
     expect(skillLink!.target).toBe('_blank');
   });
+
+  it('still shows HP on a stub table sheet missing attacks and defense', () => {
+    fixture.componentRef.setInput(
+      'character',
+      sampleCharacter({
+        vitality: {
+          hitPointsMax: 12,
+          hitPointsCurrent: 12,
+          hitPointsTemporary: 0,
+          woundThreshold: 6,
+          hitDice: [],
+          fatigue: 0,
+          deathSaves: { successes: 0, failures: 0 },
+          inspiration: false,
+        },
+        defense: undefined as never,
+        attacks: undefined as never,
+        features: undefined as never,
+        equipment: undefined as never,
+      }),
+    );
+    fixture.detectChanges();
+    const hp = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="compact-hp"]',
+    ) as HTMLElement | null;
+    expect(hp?.textContent).toContain('12/12');
+    expect(component.sheet().attacks).toEqual([]);
+  });
 });

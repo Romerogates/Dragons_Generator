@@ -36,6 +36,52 @@ export function isScheduleRsvpStatus(v: string): v is ScheduleRsvpStatus {
   return v === 'yes' || v === 'no' || v === 'maybe';
 }
 
+export interface RsvpPerson {
+  userId: string;
+  name: string;
+}
+
+export interface GroupedScheduleRsvps {
+  yes: RsvpPerson[];
+  maybe: RsvpPerson[];
+  no: RsvpPerson[];
+  pending: RsvpPerson[];
+}
+
+function rsvpDisplayName(
+  userId: string,
+  displayName: string | undefined,
+  members: { userId: string; displayName: string }[] | null | undefined,
+): string {
+  const fromMember = members?.find((m) => m.userId === userId)?.displayName?.trim();
+  return (displayName?.trim() || fromMember || 'Joueur').trim();
+}
+
+/** Groupe les réponses Oui / Peut-être / Non, plus les membres sans réponse. */
+export function groupScheduleRsvps(
+  rsvps: ScheduleRsvp[] | null | undefined,
+  members?: { userId: string; displayName: string }[] | null,
+): GroupedScheduleRsvps {
+  const yes: RsvpPerson[] = [];
+  const maybe: RsvpPerson[] = [];
+  const no: RsvpPerson[] = [];
+  const answered = new Set<string>();
+  for (const r of rsvps ?? []) {
+    if (!isScheduleRsvpStatus(r.status)) continue;
+    answered.add(r.userId);
+    const person = { userId: r.userId, name: rsvpDisplayName(r.userId, r.displayName, members) };
+    if (r.status === 'yes') yes.push(person);
+    else if (r.status === 'maybe') maybe.push(person);
+    else no.push(person);
+  }
+  const pending: RsvpPerson[] = [];
+  for (const m of members ?? []) {
+    if (!m.userId || answered.has(m.userId)) continue;
+    pending.push({ userId: m.userId, name: m.displayName?.trim() || 'Joueur' });
+  }
+  return { yes, maybe, no, pending };
+}
+
 /** Deep-link calendrier campagne vers une date précise. */
 export function campaignScheduleEventUrl(campaignId: string, eventId: string): string {
   const base =

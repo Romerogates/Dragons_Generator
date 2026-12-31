@@ -3,6 +3,7 @@ import {
   countScheduleRsvps,
   formatRsvpCounts,
   formatRsvpSummary,
+  groupScheduleRsvps,
   isScheduleRsvpStatus,
 } from './schedule-rsvp.util';
 
@@ -41,5 +42,25 @@ describe('schedule-rsvp.util', () => {
       { userId: 'b', status: 'wat' as never, at: '' },
     ]);
     expect(counted).toEqual({ yes: 1, no: 0, maybe: 0, total: 2 });
+  });
+
+  it('groups who comes, maybe, no, and pending members', () => {
+    const grouped = groupScheduleRsvps(
+      [
+        { userId: 'a', displayName: 'Aria', status: 'yes', at: '' },
+        { userId: 'b', status: 'maybe', at: '' },
+        { userId: 'c', displayName: 'Cato', status: 'no', at: '' },
+      ],
+      [
+        { userId: 'a', displayName: 'Aria' },
+        { userId: 'b', displayName: 'Bryn' },
+        { userId: 'c', displayName: 'Cato' },
+        { userId: 'd', displayName: 'Dara' },
+      ],
+    );
+    expect(grouped.yes.map((p) => p.name)).toEqual(['Aria']);
+    expect(grouped.maybe.map((p) => p.name)).toEqual(['Bryn']);
+    expect(grouped.no.map((p) => p.name)).toEqual(['Cato']);
+    expect(grouped.pending.map((p) => p.name)).toEqual(['Dara']);
   });
 });

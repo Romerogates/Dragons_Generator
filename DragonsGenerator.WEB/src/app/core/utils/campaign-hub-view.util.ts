@@ -7,6 +7,7 @@ import type {
   CampaignSession,
   FriendUser,
   HandoutKind,
+  ScheduleRsvp,
 } from '@core/models/Campaign/campaign';
 import type { StoryCreatureSelection } from '@core/models/Story/story';
 import { nextScheduleOccurrenceAt } from './schedule-ics.util';
@@ -166,8 +167,20 @@ export function pendingHubRsvp(
 export function nextScheduleGame(
   events: CampaignScheduleEvent[] | undefined,
   now = Date.now(),
-): { id: string; title: string; startsAt: string; rsvpSummary: string } | null {
-  let best: { id: string; title: string; startsAt: string; rsvpSummary: string } | null = null;
+): {
+  id: string;
+  title: string;
+  startsAt: string;
+  rsvpSummary: string;
+  rsvps: ScheduleRsvp[];
+} | null {
+  let best: {
+    id: string;
+    title: string;
+    startsAt: string;
+    rsvpSummary: string;
+    rsvps: ScheduleRsvp[];
+  } | null = null;
   for (const e of events ?? []) {
     if (e.kind && e.kind !== 'game') continue;
     const at = nextScheduleOccurrenceAt(e, new Date(now));
@@ -180,6 +193,7 @@ export function nextScheduleGame(
         title: e.title || 'Soirée de table',
         startsAt: at,
         rsvpSummary: formatRsvpSummary(e.rsvps),
+        rsvps: e.rsvps ?? [],
       };
     }
   }
@@ -192,11 +206,17 @@ export type NextHubTable = {
   at: string;
   sessionId?: string;
   rsvpSummary?: string;
+  rsvps?: ScheduleRsvp[];
 };
 
 export function nextHubTableSlot(
   session: CampaignSession | null,
-  schedule: { title: string; startsAt: string; rsvpSummary: string } | null,
+  schedule: {
+    title: string;
+    startsAt: string;
+    rsvpSummary: string;
+    rsvps?: ScheduleRsvp[];
+  } | null,
 ): NextHubTable | null {
   const sessionAt = session ? new Date(session.scheduledAt).getTime() : Number.POSITIVE_INFINITY;
   const scheduleAt = schedule ? new Date(schedule.startsAt).getTime() : Number.POSITIVE_INFINITY;
@@ -215,6 +235,7 @@ export function nextHubTableSlot(
       title: schedule.title,
       at: schedule.startsAt,
       rsvpSummary: schedule.rsvpSummary,
+      rsvps: schedule.rsvps ?? [],
     };
   }
   return null;

@@ -107,6 +107,7 @@ describe('CharacterSheet', () => {
       'peekMode',
       'peekSourceLabel',
       'peekReturnUrl',
+      'peekPreferCompact',
       'peekProposalReview',
       'setCurrent',
       'clearCurrent',
@@ -115,6 +116,7 @@ describe('CharacterSheet', () => {
     handoff.peekMode.and.returnValue('own');
     handoff.peekSourceLabel.and.returnValue(null);
     handoff.peekReturnUrl.and.returnValue(null);
+    handoff.peekPreferCompact.and.returnValue(false);
     handoff.peekProposalReview.and.returnValue(null);
     pdf.generatePdfBlob.and.resolveTo('blob:mock');
     pdf.generatePdf.and.resolveTo(undefined);
@@ -152,6 +154,17 @@ describe('CharacterSheet', () => {
     expect(component.isConsult()).toBeTrue();
     expect(component.viewMode()).toBe('ui');
     expect(component.compactEditable()).toBeFalse();
+  });
+
+  it('opens compact play view from the table without waiting for the PDF', async () => {
+    handoff.peekCurrent.and.returnValue(sampleCharacter());
+    handoff.peekMode.and.returnValue('consult');
+    handoff.peekPreferCompact.and.returnValue(true);
+    handoff.peekReturnUrl.and.returnValue('/campaigns/1/play');
+    await component.ngOnInit();
+    expect(component.viewMode()).toBe('ui');
+    expect(pdf.generatePdfBlob).not.toHaveBeenCalled();
+    expect(component.loading()).toBeFalse();
   });
 
   it('offers a one-click PDF download between list and edit', async () => {

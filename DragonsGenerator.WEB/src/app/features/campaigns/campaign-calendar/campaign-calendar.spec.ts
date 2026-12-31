@@ -40,6 +40,7 @@ describe('CampaignCalendar', () => {
     expect(component.draft()?.title).toBeTruthy();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('[data-testid="calendar-event-panel"]')).toBeTruthy();
+    expect(el.querySelector('[data-testid="rsvp-presence-board"]')).toBeTruthy();
   });
 
   it('emits scheduleEventsChange on save', () => {

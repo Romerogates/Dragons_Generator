@@ -13,6 +13,7 @@ import {
   prefersNativePdfFallback,
 } from '@core/utils/pdf-preview.util';
 import { exportEveningPdf, exportUnifiedEveningPack } from '@core/utils/evening-pdf.util';
+import { buildEveningMjSheet } from '@core/utils/evening-mj-sheet.util';
 import { campaignIsTableDm } from '@core/utils/campaign-hub-access.util';
 import { CampaignHubStore } from './campaign-hub.store';
 
@@ -51,6 +52,8 @@ export class CampaignHubPdfService {
         c.title,
         session,
         (c.data.handouts ?? []).filter((h) => h.published),
+        undefined,
+        buildEveningMjSheet(c.data, session, c.members),
       );
     } catch {
       this.hub.error.set('Impossible d’exporter le PDF soirée.');
@@ -79,6 +82,7 @@ export class CampaignHubPdfService {
             .map((p) => p.displayName || p.approvedCharacterName || '')
             .filter(Boolean),
         },
+        buildEveningMjSheet(c.data, session, c.members),
       );
     } catch {
       this.hub.error.set('Impossible d’exporter le pack soirée.');

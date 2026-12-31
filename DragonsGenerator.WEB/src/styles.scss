@@ -234,6 +234,10 @@
     @apply text-sm md:text-base text-slate-400 italic max-w-xl leading-relaxed font-serif text-center;
   }
 
+  .dg-codex-search {
+    font-size: 16px;
+  }
+
   .dg-toolbar-link {
     @apply inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold
       border border-slate-700 text-slate-300 transition-colors;
@@ -286,6 +290,21 @@
 
   .dg-entry-body {
     @apply min-w-0 flex-1 p-4 sm:p-5 flex flex-col gap-1;
+  }
+
+  @media (max-width: 767px) {
+    .dg-page-title {
+      @apply text-2xl;
+    }
+
+    .dg-entry {
+      min-height: 4.75rem;
+    }
+
+    input[type='search'] {
+      font-size: 16px;
+      min-height: 3rem;
+    }
   }
 
   .dg-entry-title {

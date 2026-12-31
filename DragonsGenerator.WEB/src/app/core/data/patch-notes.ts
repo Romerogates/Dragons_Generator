@@ -13,6 +13,24 @@ export interface PatchNote {
 
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    version: '1.511',
+    date: '2026-12-31',
+    title: 'Table plus claire, PDF soirée MJ',
+    player: [
+      'Pendant une session, « Ma fiche » ouvre tout de suite les PV, les sorts et les attaques.',
+      'Sur le calendrier et l’accueil de campagne, on voit d’un coup d’œil qui vient, qui hésite et qui ne vient pas.',
+      'Sur téléphone, le Codex se cherche plus facilement et les fiches ont des boutons plus grands.',
+      'Le PDF soirée du MJ reprend l’initiative, les cartes, les notes et l’XP des joueurs.',
+    ],
+    tech: [
+      'Handoff `preferCompact` + fiche table sans attendre le PDF ; `character-play-view` barre PV/CA/Init.',
+      'RSVP groupé `groupScheduleRsvps` + `app-rsvp-presence-board` (calendrier + overview).',
+      'Codex hub recherche sticky ; `codex-detail-shell` titre + Suivant collé en bas sur mobile.',
+      '`species-by-id` : Suivant recharge la fiche (paramMap) et affiche le nom de l’espèce suivante.',
+      '`buildEveningMjSheet` + 5e arg `renderEveningPdf` ; export soirée et pack unifié.',
+    ],
+  },
+  {
     version: '1.510',
     date: '2026-12-10',
     title: 'Fiche : aperçu PDF mieux cadré à l’écran',

@@ -8,7 +8,8 @@ import {
   output,
 } from '@angular/core';
 import { CampaignLiveService } from '@core/services/campaign-live.service';
-import type { CampaignMember, CampaignSession } from '@core/models/Campaign/campaign';
+import type { CampaignMember, CampaignSession, ScheduleRsvp } from '@core/models/Campaign/campaign';
+import { RsvpPresenceBoard } from '@shared/components/rsvp-presence-board/rsvp-presence-board';
 import type { CampaignActivityItem } from '@core/services/campaign-cloud.service';
 import { CampaignDetailStats, type CampaignStatsNav } from '../campaign-detail-stats/campaign-detail-stats';
 import {
@@ -33,6 +34,7 @@ import { AdventureSynopsisView } from '@shared/components/adventure-synopsis-vie
     CampaignDetailRoster,
     CampaignDetailActivity,
     CampaignPlayerSheet,
+    RsvpPresenceBoard,
     CampaignFirstSessionChecklist,
     AdventureSynopsisView,
   ],
@@ -51,7 +53,9 @@ export class CampaignDetailOverview {
     title: string;
     startsAt: string;
     rsvpSummary?: string | null;
+    rsvps?: ScheduleRsvp[] | null;
   } | null>(null);
+  readonly rsvpMembers = input<{ userId: string; displayName: string }[]>([]);
   readonly liveSessionDateLabel = input('');
   readonly liveSessionModeLabel = input('');
   readonly nextSessionDateLabel = input('');
@@ -111,4 +115,5 @@ export class CampaignDetailOverview {
   readonly goHandouts = output<void>();
   readonly firstSessionAction = output<FirstSessionAction>();
   readonly levelUp = output<void>();
+  readonly openOwnHero = output<void>();
 }

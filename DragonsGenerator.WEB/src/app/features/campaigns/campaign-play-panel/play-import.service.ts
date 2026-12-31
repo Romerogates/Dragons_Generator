@@ -167,6 +167,7 @@ export class PlayImportService {
           mode: 'consult',
           sourceLabel,
           returnUrl,
+          preferCompact: true,
         });
         this.sheetLoadingId.set(null);
         void this.router.navigate(['/character-sheet']);

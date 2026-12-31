@@ -56,13 +56,14 @@ import {
   campaignScheduleEventUrl,
   formatRsvpSummary,
 } from '@core/utils/schedule-rsvp.util';
+import { RsvpPresenceBoard } from '@shared/components/rsvp-presence-board/rsvp-presence-board';
 
 export type ScheduleEventsChange = CampaignScheduleEvent[];
 
 @Component({
   selector: 'app-campaign-calendar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, FullCalendarModule],
+  imports: [CommonModule, FormsModule, RouterLink, FullCalendarModule, RsvpPresenceBoard],
   templateUrl: './campaign-calendar.html',
   styleUrl: './campaign-calendar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,6 +76,8 @@ export class CampaignCalendar {
   readonly scheduleEvents = input<CampaignScheduleEvent[]>([]);
   readonly heroOptions = input<CalendarHeroOption[]>([]);
   readonly currentUserId = input<string | null>(null);
+  /** Joueurs + MJ pour afficher qui n’a pas encore répondu. */
+  readonly rsvpMembers = input<{ userId: string; displayName: string }[]>([]);
   /** Deep-link `?event=` — ouvre le panneau de la date. */
   readonly focusEventId = input<string | null>(null);
 
